@@ -9,7 +9,6 @@ Gives sandboxed apps (such as Flatpaks) and other programs SonicDE's own file pi
 ## 6.8.0 (2026-10-20)
 
 - Checking your connected screens no longer makes Nvidia graphics cards reconfigure your displays.
-- Behind the scenes: updated to build against SonicDE 6.8.0 and a version number update.
 
 ## 6.7.5.1 (2026-09-18)
 
@@ -18,7 +17,7 @@ Gives sandboxed apps (such as Flatpaks) and other programs SonicDE's own file pi
 ## 6.7.5 (2026-09-12)
 
 - Fewer legacy compatibility packages are needed: the old Plasma and Qt 5 support libraries are no longer required.
-- Behind the scenes: version number update.
+- Screen sharing, remote control and other portal sessions now close properly when the portal service stops unexpectedly, instead of staying active in the background.
 
 ## 6.7.4.1 (2026-08-30)
 
