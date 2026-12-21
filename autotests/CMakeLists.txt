@@ -108,6 +108,21 @@ if(DBUS_RUN_SESSION_EXECUTABLE)
     )
 endif()
 
+add_executable(clipboardportaltest clipboardportaltest.cpp)
+target_link_libraries(clipboardportaltest PRIVATE
+    xdg-desktop-portal-kde-backend Qt::Test Qt::DBus Qt::Widgets KF6::StatusNotifierItem KF6::I18n PkgConfig::PIPEWIRE PkgConfig::XCB
+)
+if(DBUS_RUN_SESSION_EXECUTABLE)
+    add_test(NAME clipboardportaltest
+        COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} -- $<TARGET_FILE:clipboardportaltest>
+    )
+    set_tests_properties(clipboardportaltest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DISPLAY=invalid-display"
+        LABELS "unit"
+        TIMEOUT 60
+    )
+endif()
+
 set_tests_properties(usbportaltest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=xcb;QML_IMPORT_PATH=$<TARGET_FILE_DIR:usbportaltest>;QML2_IMPORT_PATH=$<TARGET_FILE_DIR:usbportaltest>"
 )

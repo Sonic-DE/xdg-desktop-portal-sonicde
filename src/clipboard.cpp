@@ -12,6 +12,7 @@
 #include <QDBusConnection>
 #include <fcntl.h>
 #include <unistd.h>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -34,15 +35,26 @@ ClipboardPortal::ClipboardPortal(QObject* parent, X11Clipboard* backend)
     if (!m_backend->initialize(&error)) {
         qCWarning(XdgDesktopPortalKdeClipboard) << "Failed to initialize X11 clipboard:" << error;
     }
-    connect(m_backend, &X11Clipboard::selectionOwnerChanged, this, [this](const QDBusObjectPath& session, const QStringList& mimeTypes, bool isOwner) {
-        QVariantMap options;
-        options.insert(u"mime_types"_s, mimeTypes);
-        options.insert(u"session_is_owner"_s, isOwner);
-        Q_EMIT SelectionOwnerChanged(session, options);
-    });
+    connect(m_backend, &X11Clipboard::selectionOwnerChanged, this, &ClipboardPortal::notifySessions);
 }
 
 ClipboardPortal::~ClipboardPortal() = default;
+
+void ClipboardPortal::notifySessions(const QDBusObjectPath& owner, const QStringList& mimeTypes, bool isOwner)
+{
+    // The clipboard is shared, so every session has to know about the change, not only the one that caused it.
+    for (const QString& handle : std::as_const(m_clipboardSessions)) {
+        const QDBusObjectPath session(handle);
+        if (!isClipboardEnabledSession(session)) {
+            continue;
+        }
+        Q_EMIT SelectionOwnerChanged(session,
+            {
+                {u"mime_types"_s, mimeTypes},
+                {u"session_is_owner"_s, isOwner && session == owner},
+            });
+    }
+}
 
 QVariant ClipboardPortal::fetchData(Session* session, const QString& mimetype)
 {
@@ -80,7 +92,10 @@ void ClipboardPortal::RequestClipboard(const QDBusObjectPath &session_handle, co
         qCWarning(XdgDesktopPortalKdeClipboard) << "Tried enabling clipboard on unsupported session" << session_handle.path();
         return;
     }
+    m_clipboardSessions.insert(session_handle.path());
     connect(session, &Session::closed, this, [this, session_handle] {
+        // First, as giving up the selection below notifies the remaining sessions.
+        m_clipboardSessions.remove(session_handle.path());
         m_backend->setSessionActive(session_handle, false);
         m_backend->authorizeSession(session_handle, false);
         m_sessionMime.remove(session_handle.path());
