@@ -99,6 +99,7 @@ public:
     void handleXcbEvent(const xcb_generic_event_t* event);
 
 Q_SIGNALS:
+    // session is empty when the selection belongs to another X11 client
     void selectionOwnerChanged(const QDBusObjectPath& session, const QStringList& mimeTypes, bool isOwner);
 
 private:

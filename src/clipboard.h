@@ -9,6 +9,7 @@
 #include <QDBusObjectPath>
 #include <QDBusUnixFileDescriptor>
 #include <QHash>
+#include <QSet>
 
 class Session;
 class X11Clipboard;
@@ -39,7 +40,10 @@ Q_SIGNALS:
 
 private:
     void activateBackendSession(const QDBusObjectPath& session);
+    void notifySessions(const QDBusObjectPath& owner, const QStringList& mimeTypes, bool isOwner);
+
     X11Clipboard* m_backend = nullptr;
+    QSet<QString> m_clipboardSessions;
     QHash<QString, QString> m_sessionMime;
     QHash<uint, QString> m_serialMime;
     QHash<uint, QString> m_serialSession;
